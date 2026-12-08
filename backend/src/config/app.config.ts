@@ -5,8 +5,9 @@ import { z } from "zod";
 const envSchema = z.object({
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    MONGODB_URI: z.string().trim().regex(/^mongodb(\+srv)?:\/\/\S+$/)
-
+    MONGODB_URI: z.string().trim().regex(/^mongodb(\+srv)?:\/\/\S+$/),
+    JWT_ACCESS_SECRET: z.string().regex(/^[a-fA-F0-9]{64}$/),
+    JWT_ACCESS_EXPIRES_IN: z.coerce.number().int().positive().default(900)
 })
 
 const result = envSchema.safeParse(process.env);
@@ -36,7 +37,9 @@ const env = result.data;
 export const config = {
     port: env.PORT,
     nodeEnv: env.NODE_ENV,
-    mongodbUri: env.MONGODB_URI
+    mongodbUri: env.MONGODB_URI,
+    jwtAccessSecret: env.JWT_ACCESS_SECRET,
+    jwtAccessExpiresIn: env.JWT_ACCESS_EXPIRES_IN
 };
 
 
