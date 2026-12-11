@@ -1,6 +1,5 @@
 import express from "express";
 import mongoose from "mongoose";
-import ticketRouter from "./modules/tickets/ticket.routes.js";
 import { requestLogger } from "./middlewares/requestlogger.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import { notFoundHandler } from "./middlewares/notFound.middleware.js";
@@ -88,7 +87,6 @@ app.get(
 // Application routes
 app.use("/api/auth", authRouter);
 app.use("/api/organizations", organizationRouter);
-app.use("/api/tickets", ticketRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

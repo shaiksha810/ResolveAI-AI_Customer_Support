@@ -22,6 +22,13 @@ import {
 } from "./organization.controller.js";    
 import { requireTenant } from "../../middlewares/tenant.middleware.js";
 import { requireRole } from "../../middlewares/role.middleware.js";
+import ticketRouter from "../tickets/ticket.routes.js";
+import notificationRouter from "../notifications/notification.routes.js";
+import knowledgeRouter from "../knowledge/knowledge.routes.js";
+import supportAgentRouter from "../ai/agents/support.routes.js";
+
+
+
 
 const router = Router();
 
@@ -113,5 +120,27 @@ router.patch(
     requireRole("OWNER"),
     deactivateOrganizationController
 );
+
+
+router.use("/:organizationId/tickets", ticketRouter);
+
+router.use(
+    "/:organizationId/notifications",
+    notificationRouter
+);
+
+
+router.use(
+    "/:organizationId/knowledge",
+    knowledgeRouter
+);
+
+router.use(
+    "/:organizationId/ai",
+    supportAgentRouter
+);
+
+
+
 
 export default router;

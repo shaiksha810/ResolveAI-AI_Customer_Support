@@ -28,10 +28,25 @@ import type {
     UpdateMemberStatusInput 
 } from "./organization.validator.js";
 
-
 import type { MembershipRole } from "../memberships/membership.types.js";
+import { z } from "zod";
+import { getCache, setCache, deleteCache } from "../../utils/cache.utils.js";
 
 
+
+const organizationCacheSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    slug: z.string(),
+    description: z.string().nullable()
+});
+
+
+function getOrganizationCacheKey(
+    organizationId: string
+): string {
+    return `resolveai:v1:organization:${organizationId}`;
+}
 
 
 
@@ -118,27 +133,57 @@ export async function getUserOrganizationsService( userId: string ) {
 
 
 
-
 export async function getOrganizationService(
     organizationId: string
 ) {
 
-    const organization =
-        await findActiveOrganization(organizationId);
+    const cacheKey = getOrganizationCacheKey(organizationId);
 
-    if (!organization) {
-        throw new AppError(404, "Organization not found");
+    // 1. Check Redis
+    const cachedData = await getCache(cacheKey);
+    const result = organizationCacheSchema.safeParse(cachedData);
+
+
+    // 2. Cache hit
+    if (
+        result.success &&
+        result.data.id === organizationId
+    ) {
+        console.log("CACHE HIT");
+        return result.data;
     }
 
-    return {
+
+    // 3. Cache miss
+    console.log("CACHE MISS");
+
+
+    // 4. Fetch from MongoDB
+    const organization = await findActiveOrganization(organizationId);
+
+    if (!organization) {
+        throw new AppError(
+            404,
+            "Organization not found"
+        );
+    }
+
+
+    // 5. Prepare response
+    const data = {
         id: organization._id.toString(),
         name: organization.name,
         slug: organization.slug,
         description: organization.description ?? null
     };
 
-}
+    // 6. Store in Redis
+    await setCache(cacheKey, data, 60);
 
+    // 7. Return response
+    return data;
+
+}
 
 
 export async function updateOrganizationService(
@@ -152,8 +197,18 @@ export async function updateOrganizationService(
     );
 
     if (!organization) {
-        throw new AppError(404, "Organization not found");
+        throw new AppError(
+            404,
+            "Organization not found"
+        );
     }
+
+
+    // Invalidate old cache
+    await deleteCache(
+        getOrganizationCacheKey(organizationId)
+    );
+
 
     return {
         id: organization._id.toString(),
@@ -161,7 +216,6 @@ export async function updateOrganizationService(
         slug: organization.slug,
         description: organization.description ?? null
     };
-
 }
 
 
@@ -432,6 +486,11 @@ export async function deactivateOrganizationService(
             "Organization unavailable or already deactivated"
         );
     }
+
+
+    await deleteCache(
+    getOrganizationCacheKey(organizationId)
+);
 
     return {
         id: organization._id.toString(),

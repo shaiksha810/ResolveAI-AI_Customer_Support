@@ -7,7 +7,13 @@ const envSchema = z.object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     MONGODB_URI: z.string().trim().regex(/^mongodb(\+srv)?:\/\/\S+$/),
     JWT_ACCESS_SECRET: z.string().regex(/^[a-fA-F0-9]{64}$/),
-    JWT_ACCESS_EXPIRES_IN: z.coerce.number().int().positive().default(900)
+    JWT_ACCESS_EXPIRES_IN: z.coerce.number().int().positive().default(900),
+    REDIS_URL: z.string().trim().url().regex(/^rediss?:\/\//),
+    PINECONE_API_KEY: z.string().trim().min(1),
+    PINECONE_INDEX_NAME: z.string().trim().min(1),
+    PINECONE_INDEX_HOST: z.string().trim().min(1),
+    GROQ_API_KEY: z.string().trim().min(1),
+    GROQ_MODEL: z.string().trim().min(1),
 })
 
 const result = envSchema.safeParse(process.env);
@@ -39,7 +45,13 @@ export const config = {
     nodeEnv: env.NODE_ENV,
     mongodbUri: env.MONGODB_URI,
     jwtAccessSecret: env.JWT_ACCESS_SECRET,
-    jwtAccessExpiresIn: env.JWT_ACCESS_EXPIRES_IN
+    jwtAccessExpiresIn: env.JWT_ACCESS_EXPIRES_IN,
+    redisUrl: env.REDIS_URL,
+    pineconeApiKey: env.PINECONE_API_KEY,
+    pineconeIndexName: env.PINECONE_INDEX_NAME,
+    pineconeIndexHost: env.PINECONE_INDEX_HOST,
+    groqApiKey: env.GROQ_API_KEY,
+    groqModel: env.GROQ_MODEL,
 };
 
 

@@ -6,7 +6,7 @@ import User from "../users/user.model.js";
 
 import Organization from "../organizations/organization.model.js";
 
-import Membership from "../messages/membership.model.js";
+import Membership from "../memberships/membership.model.js";
 
 
 async function testMembershipModel(): Promise<void> {

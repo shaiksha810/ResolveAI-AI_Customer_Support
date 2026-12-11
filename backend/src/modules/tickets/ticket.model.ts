@@ -1,10 +1,6 @@
 import { Schema, model } from "mongoose";
 import type { InferSchemaType } from "mongoose";
-
-import {
-    TICKET_STATUSES,
-    TICKET_PRIORITIES
-} from "./ticket.types.js";
+import { TICKET_STATUSES, TICKET_PRIORITIES, TICKET_CATEGORIES } from "./ticket.types.js";
 
 const ticketSchema = new Schema(
     {
@@ -52,7 +48,12 @@ const ticketSchema = new Schema(
             enum: TICKET_PRIORITIES,
             default: "MEDIUM",
             required: true
-        }
+        },
+        category: {
+        type: String,
+        enum: TICKET_CATEGORIES,
+        default: null
+        },
     },
     {
         timestamps: true,
@@ -79,7 +80,7 @@ const ticketSchema = new Schema(
 ticketSchema.index({
     organizationId: 1,
     createdAt: -1,
-    _id: -1
+    _id: -1     
 });
 
 ticketSchema.index({
@@ -103,12 +104,7 @@ ticketSchema.index({
     _id: -1
 });
 
-export type TicketData =
-    InferSchemaType<typeof ticketSchema>;
-
+export type TicketData = InferSchemaType<typeof ticketSchema>;
 const Ticket = model("Ticket", ticketSchema);
-
-export type TicketDocument =
-    ReturnType<typeof Ticket.hydrate>;
-
+export type TicketDocument = ReturnType<typeof Ticket.hydrate>;
 export default Ticket;

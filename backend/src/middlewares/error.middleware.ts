@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import { AppError } from "../utils/AppError.js";
 import { errorResponse } from "../utils/apiResponse.js";
+import { MulterError } from "multer";
 
 
 export function errorHandler(error: unknown, req: Request, res: Response, next: NextFunction): void {
@@ -14,6 +15,20 @@ export function errorHandler(error: unknown, req: Request, res: Response, next: 
         next(error);
         return;
     }
+
+    if (error instanceof MulterError) {
+
+    const statusCode =
+        error.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+
+    res.status(statusCode).json({
+        success: false,
+        message: error.message
+    });
+
+    return;
+
+}
 
     let statusCode = 500;
     let message = "Internal server error";
